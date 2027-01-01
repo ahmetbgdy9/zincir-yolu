@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Günlük rutin zinciri. Kayıtlar yalnızca bu cihazda durur.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1714">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zincir yolu"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><!--/PWA-->
+<title>Zincir yolu</title>
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#10241f,#eef5f1);--soft:light-dark(#566a63,#9fb5ac);--pan:light-dark(#f1f5f2,#15241f);--line:light-dark(#dde6e1,#263a33);--go:light-dark(#0f5c4a,#7fdcb9);--on:light-dark(#fff,#0c1714);--hot:light-dark(#d9482b,#ff8f70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em}h3{font-size:17px;line-height:1.3;font-weight:800}
+button,input{font:inherit;color:inherit}button{border:0;background:var(--pan);border-radius:14px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}.go{background:var(--go);color:var(--on)}
+input{min-height:44px;font-size:16px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}
+a{color:var(--go);font-weight:700}small,.s{font-size:14px;color:var(--soft);line-height:1.45}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.app{display:grid}
+.hero{position:relative;height:calc(clamp(330px,47svh,460px) + env(safe-area-inset-top,0px));background:#5d7f97;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b1c2873 0,#0b1c2800 42%,#0b1c2800 50%,#071411d9 100%)}
+.hud{position:absolute;z-index:1;inset:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 44px;display:flex;flex-direction:column;justify-content:space-between}
+.hud>div:first-child{display:flex;justify-content:space-between;align-items:flex-start}
+.hud h1{font-size:16px;font-weight:700}
+#cur{font-size:84px;line-height:.95;font-weight:800;letter-spacing:-.05em;display:block;margin-top:2px}
+.hud button{background:#0b1c2899;color:#fff}
+.leg{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:8px}
+.bar{height:8px;border-radius:9px;background:#ffffff4d;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:#fff;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:relative;z-index:2;margin-top:-26px;background:var(--bg);border-radius:28px 28px 0 0;padding:22px 20px 110px}
+.sheet>section{max-width:720px;margin:auto}
+@media(min-width:560px){.hero img{object-position:50% 45%}}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,5fr) minmax(0,7fr);height:100vh}.hero{height:100vh;height:100%}.hero img{object-position:50% 40%}.hud{padding:28px 32px 36px}.sheet{margin:0;border-radius:0;overflow-y:auto;padding:32px 40px 110px}}
+nav{position:fixed;z-index:5;bottom:0;right:0;left:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:2px}
+nav button{flex:1;max-width:150px;background:none;min-height:54px;padding:4px;font-size:13px;color:var(--soft);display:grid;justify-items:center;gap:2px}
+nav svg,.ic{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-pressed=true]{color:var(--go)}
+@media(min-width:900px){nav{left:41.667%}}
+</style>
+<div class="app">
+<header class="hero"><img id="art" alt="Sabah ışığında dağ manzarası"><div class="hud">
+  <div><div><h1>Zincir yolu</h1><b id="cur">0</b><span>gün zincir</span></div><button id="edit" type="button" disabled>Rutinler</button></div>
+  <div><div class="leg"><span id="la"></span><span id="lb"></span></div><div class="bar"><i id="lp" style="width:0"></i></div></div>
+</div></header>
+<div class="sheet">
+
+<style>
+#say{font-weight:700;font-size:17px;margin-bottom:16px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:18px}
+.week button{background:none;padding:4px 0;min-height:66px;display:grid;justify-items:center;gap:5px;font-size:13px;color:var(--soft);opacity:1;cursor:default}
+.week i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--pan);color:var(--ink)}
+.week .full i{background:var(--go);color:var(--on)}.week .mend i{box-shadow:inset 0 0 0 2.5px var(--go);background:none}.week .broke i{background:none;color:var(--hot);box-shadow:inset 0 0 0 2px var(--hot)}
+.week .can{cursor:pointer}.week [aria-pressed=true]{color:var(--ink);font-weight:800;background:var(--pan)}
+.hab{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:4px 14px;align-items:center;background:var(--pan);border-radius:22px;padding:16px 16px 16px 18px;margin-bottom:10px;cursor:pointer;transition:background .25s}
+.hab b{font-size:18px;font-weight:800;display:block;line-height:1.25}
+.ck{width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:none;position:relative;display:grid;place-items:center}
+.ck svg{width:60px;height:60px;position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:5;stroke-linecap:round}
+.ck .r{stroke:var(--line)}.ck .p{stroke:var(--go);transition:stroke-dashoffset .5s}
+.ck span{position:relative;font-weight:800;font-size:15px}
+.ok .ck{background:var(--go)}.ok .ck span{color:var(--on)}.ok .r{stroke:none}
+.ck .tick{width:28px;height:28px;position:static;transform:none;stroke:var(--on);stroke-width:3.5}
+.more{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;cursor:default}.more button{background:var(--bg);flex:1;padding:0 8px}.more input{flex:1.2;text-align:center;font-weight:800}
+.more .on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 24px}.chips button{border-radius:99px;font-size:15px;text-align:left;padding:8px 16px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.goal{border-top:1px solid var(--line);padding-top:18px}.goal .bar{background:var(--line);margin:12px 0 10px;height:10px}.goal .bar i{background:var(--go)}
+.gift{background:var(--go);color:var(--on);border-radius:24px;padding:20px;margin-bottom:18px}.gift p{margin:6px 0 14px}.gift div{display:grid;gap:8px}
+.gift button{background:light-dark(#ffffff24,#0c171420);color:inherit;text-align:left}.gift form{display:flex;gap:8px}.gift input{color:var(--ink)}.gift form button{flex:none}
+.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+</style>
+<section id="p-bugun">
+  <p id="say" role="status">Zincirin yükleniyor…</p>
+  <div class="week" id="week"></div>
+  <div class="gift" id="gift" hidden></div>
+  <h2 id="dayname" style="margin-bottom:14px"></h2>
+  <div id="list"></div>
+  <h3 style="margin-top:20px">Modun yerindeyse</h3>
+  <div class="chips" id="extra"></div>
+  <div class="goal" id="goal"></div>
+</section>
+
+<style>
+.seg{display:flex;background:var(--pan);border-radius:14px;padding:3px}.seg button{background:none;min-height:44px;padding:0 14px;color:var(--soft);font-size:15px}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}.nums b{display:block;font-size:clamp(26px,7.5vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.04em}
+@media(max-width:480px){.nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.ch{border-top:1px solid var(--line);padding:22px 0}.ch>p{margin:2px 0 14px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin-bottom:10px;font-size:15px;font-weight:600}
+.hb div{height:16px;background:var(--pan);border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:var(--go);border-radius:0 4px 4px 0}.hb span:last-child{text-align:right;font-weight:800}
+#pg{width:100%;height:210px;display:block;overflow:visible}#pg text{font:600 13px Manrope,sans-serif;fill:var(--soft)}#pg .v{fill:var(--ink);font-weight:800}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--soft)}.wd div{height:110px;display:flex;align-items:flex-end;background:var(--pan);border-radius:6px;margin:4px 0;overflow:hidden}.wd i{width:100%;background:var(--go)}.wd b{color:var(--ink)}
+.two{display:flex;gap:2px;height:18px;margin-bottom:10px}.two i{border-radius:4px;min-width:4px}
+.yr{display:grid;grid-template-columns:2.3em repeat(31,minmax(0,1fr));gap:2px;font-size:13px;color:var(--soft);align-items:center}.yr i{aspect-ratio:1;border-radius:2px;background:var(--pan)}.yr .full{background:var(--go)}.yr .mend{background:color-mix(in srgb,var(--go) 45%,var(--bg))}.yr .broke{background:var(--hot)}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;border-radius:10px;padding:6px 10px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+</style>
+<section id="p-istatistik" hidden>
+  <div class="rowh"><h2>İstatistik</h2><div class="seg" id="rng"><button type="button" data-r="7">7 gün</button><button type="button" data-r="30">30 gün</button><button type="button" data-r="366">Yıl</button></div></div>
+  <div class="nums" id="nums"></div>
+  <div class="ch"><h3>Rutin bazında tutturma</h3><p class="s">Seçili günlerde her rutinin yapıldığı günlerin oranı</p><div id="hbs"></div></div>
+  <div class="ch"><h3 id="pgt">Okunan sayfa</h3><p class="s" id="pgs"></p><svg id="pg" role="img" aria-label="Okunan sayfa grafiği"></svg></div>
+  <div class="ch"><h3 id="wdt">Haftanın günleri</h3><p class="s" id="wds"></p><div class="wd" id="wd"></div></div>
+  <div class="ch"><h3>Sabah namazı</h3><p class="s" id="nmt"></p><div class="two" id="nm" aria-hidden="true"></div></div>
+  <div class="ch"><h3 id="yrt"></h3><p class="s">Her kare bir gün</p><div class="yr" id="yr"></div><p class="key s"><span><i style="background:var(--go)"></i>Tam gün</span><span><i style="background:color-mix(in srgb,var(--go) 45%,var(--bg))"></i>Yedek halka</span><span><i style="background:var(--hot)"></i>Koptu</span></p></div>
+  <details><summary>Günleri tablo olarak gör</summary><div id="tbl"></div></details>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:12px;padding-right:8px;margin-bottom:28px}.cal span{text-align:center;font-size:13px;color:var(--soft)}
+.cal i{font-style:normal;font-weight:800;font-size:15px;display:grid;place-items:center;height:38px;width:calc(100% + 8px);border-radius:99px;border:4.5px solid var(--line);color:var(--soft)}
+.cal .full{border-color:var(--go);color:var(--ink)}.cal .mend{border:4.5px dashed var(--go);color:var(--ink)}.cal .broke{border-color:transparent;color:var(--hot);text-decoration:line-through}.cal .now{background:var(--ink);color:var(--bg)}
+.camps{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -20px 28px;padding:0 20px 6px;scroll-padding:20px}
+.camps div{flex:0 0 148px;scroll-snap-align:start}.camps figure{margin:0 0 8px;height:184px;border-radius:18px;overflow:hidden;background:var(--pan)}.camps img{width:100%;height:100%;object-fit:cover;display:block}.camps .no img{filter:grayscale(1) blur(5px) brightness(.8);transform:scale(1.1)}
+.me{background:var(--pan);border-radius:22px;padding:18px;margin-bottom:24px}.me p{margin:4px 0 12px}.me form{display:flex;gap:8px}.me button{flex:none}
+.rules{padding-left:20px;margin:10px 0 0;color:var(--soft);display:grid;gap:6px;font-size:15px}
+</style>
+<section id="p-yol" hidden>
+  <div class="rowh"><h2 id="mon"></h2><div><button id="prev" type="button" aria-label="Önceki ay">‹</button> <button id="next" type="button" aria-label="Sonraki ay">›</button></div></div>
+  <div class="cal" id="cal"></div>
+  <h2>Duraklar</h2><div class="camps" id="camps" tabindex="0" aria-label="Duraklar"></div>
+  <div class="me"><h3>Ayda bir gün kendime</h3><p class="s" id="metxt"></p><form id="mef"><input id="mein" maxlength="80" aria-label="Kendine ayırdığın gün ne yaptın" placeholder="Film, tiyatro, gezi…"><button class="go">Kaydet</button></form></div>
+  <h3>Kurallar</h3><ul class="rules"><li>Temel rutinlerin hepsi bitince o günün halkası eklenir.</li><li>7 tam günde bir yedek halka kazanırsın, en çok 2 birikir. Kaçırdığın bir günü o kurtarır.</li><li>Zincir koparsa sayaç sıfırlanır, çıktığın basamaklar silinmez.</li><li>Ayı en çok 3 boş günle bitirirsen sonraki ay bir yeni rutin seçersin.</li><li>Gün 03.00'te döner. Dünü bugün bitene kadar işaretleyebilirsin.</li></ul>
+</section>
+
+<style>
+.con{border-top:1px solid var(--line);padding:22px 0;display:grid;gap:12px;justify-items:start}.con form{display:flex;gap:8px;width:100%}.con form button{flex:none}
+.pr{white-space:pre-wrap;background:var(--pan);border-radius:16px;padding:14px 16px;font-size:15px;width:100%;overflow-wrap:anywhere}.btns{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="p-bagla" hidden>
+  <h2>Kayıtların sende</h2><p class="s" style="margin:6px 0 18px">Her şey yalnızca bu cihazda, bu tarayıcıda durur. Hesap yok, sunucu yok, internete bir şey gitmez.</p>
+  <div class="con"><h3>Yedek</h3><p id="cst" role="status"></p><div class="btns"><button class="go" id="mk" type="button">Yedeği al</button><button id="sy" type="button">Yedekten geri yükle</button><button id="cut" type="button" hidden>Geri yüklemeyi geri al</button><input id="lk" type="file" accept=".json,application/json" hidden></div>
+    <p class="s">Tarayıcı verisini silersen ya da uygulamayı kaldırırsan kayıtlar gider. Ayda bir yedek al. Telefondan bilgisayara geçerken de aynı dosyayı kullan.</p></div>
+  <div class="con"><h3>Günlük hatırlatma</h3><p class="s">Takvimine her gün tekrar eden, sesli bir hatırlatma ekler. Dosyayı açıp onaylaman yeter.</p><form id="icf"><input id="ict" type="time" value="21:30" required aria-label="Hatırlatma saati"><button>Takvime ekle</button></form></div>
+  <div class="con"><h3>Dışarı aktar</h3><p class="s">Excel ve Google Sheets için tablo, ya da istediğin yapay zekâya yapıştırmak için son 7 günün özeti.</p><div class="pr" id="q3"></div><div class="btns"><button type="button" data-copy="q3">Özeti kopyala</button><button type="button" id="csv">Tabloyu indir</button></div></div>
+</section>
+</div></div>
+<nav id="nav" aria-label="Bölümler">
+<button type="button" data-p="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg>Bugün</button>
+<button type="button" data-p="istatistik"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>İstatistik</button>
+<button type="button" data-p="yol"><svg viewBox="0 0 24 24"><path d="M2 20L9.5 6l4 7 2.5-4 6 11z"/></svg>Yol</button>
+<button type="button" data-p="bagla"><svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 17v3h16v-3"/></svg>Yedek</button></nav>
+<div id="tip" hidden></div>
+
+<style>
+dialog{width:min(560px,calc(100vw - 20px));max-height:88vh;overflow:auto;border:0;border-radius:26px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#06120ecc}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:10px 0}.ed button{padding:0 12px}.ed label{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px}.ed label input{width:80px;text-align:center}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#warn{color:var(--hot);font-size:15px;font-weight:700;margin-top:10px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Rutinlerin</h2><p class="s" style="margin-top:6px">Temel olanlar zinciri tutar, ekstralar tutmaz.</p><div id="eds"></div>
+  <h3 style="margin-top:18px">Yeni ekstra</h3><div class="ed" style="grid-template-columns:minmax(0,1fr) 84px auto"><input id="nn" maxlength="40" aria-label="Yeni rutinin adı" placeholder="Adı"><input id="nt" type="number" min="1" inputmode="numeric" aria-label="Günlük hedef sayı, istersen boş bırak" placeholder="Sayı"><button id="add" type="button">Ekle</button></div>
+  <p id="warn"></p><div class="foot"><button id="no" type="button">Vazgeç</button><button id="yes" type="button" class="go">Kaydet</button></div></dialog>
+
+<style>
+#win{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:#071411;color:#fff;overflow:hidden;text-align:center;cursor:pointer}
+#wi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;animation:zo 9s ease-out both}@keyframes zo{from{transform:scale(1.18);filter:brightness(.55)}to{transform:scale(1);filter:brightness(1)}}
+#win.camp #wi{animation:zo 9s ease-out both,un 1.6s ease-out both}@keyframes un{from{filter:blur(22px) brightness(.5)}to{filter:none}}
+#win>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 24px calc(40px + env(safe-area-inset-bottom,0px));background:linear-gradient(#07141100 30%,#071411e6 82%)}
+#win svg{width:150px;height:76px;fill:none;stroke-width:13;stroke-linecap:round}#win .k1{stroke:#ffffff80}#win .k2{stroke:#fff;stroke-dasharray:100;animation:kl 1s .1s cubic-bezier(.6,0,.2,1) both}@keyframes kl{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#wn{font-size:clamp(96px,30vw,150px);line-height:1;font-weight:800;letter-spacing:-.05em;display:block}#wn.pop{animation:po .6s cubic-bezier(.2,1.8,.4,1)}@keyframes po{from{transform:scale(.7)}to{transform:none}}
+#win h2{font-size:30px;margin-top:6px}#win p{margin:8px 0 22px;font-size:17px;max-width:22em}#win button{background:#fff;color:#10241f;min-height:52px;padding:0 34px;border-radius:99px}
+#wp{position:absolute;inset:0;pointer-events:none}#wp i{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;animation:up 3.6s calc(.7s + var(--d)) ease-out 2}@keyframes up{15%{opacity:.95}to{opacity:0;transform:translate(var(--x),-78vh)}}
+</style>
+<dialog id="win" aria-labelledby="wt"><img id="wi" alt=""><span id="wp"></span><div><svg viewBox="0 0 150 76" aria-hidden="true"><rect class="k1" x="8" y="18" width="78" height="40" rx="20"/><rect class="k2" x="64" y="18" width="78" height="40" rx="20" pathLength="100"/></svg><b id="wn">0</b><h2 id="wt"></h2><p id="ws"></p><button type="button" autofocus>Devam</button></div></dialog>
+<script src="app.js"></script>
+</body></html>
